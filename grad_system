@@ -1,19 +1,8 @@
 
 import tkinter as tk
 from tkinter import ttk, messagebox
-
-
-# =====================================
-# 1. KNOWLEDGE BASE
-# =====================================
-
 MIN_GPA = 2.0
 MIN_CREDITS = 130
-
-
-# =====================================
-# 2. INFERENCE ENGINE
-# =====================================
 
 def graduation_expert_system(student):
 
@@ -35,11 +24,6 @@ def graduation_expert_system(student):
         reasons.append("Graduation project has not been passed")
 
     return reasons
-
-
-# =====================================
-# 3. CHECK GRADUATION
-# =====================================
 
 def check_graduation():
 
