@@ -1,0 +1,365 @@
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+
+# =====================================
+# 1. KNOWLEDGE BASE
+# =====================================
+
+MIN_GPA = 2.0
+MIN_CREDITS = 130
+
+
+# =====================================
+# 2. INFERENCE ENGINE
+# =====================================
+
+def graduation_expert_system(student):
+
+    reasons = []
+
+    if student["gpa"] < MIN_GPA:
+        reasons.append("GPA is below 2.0")
+
+    if student["credits"] < MIN_CREDITS:
+        reasons.append("Insufficient completed credit hours")
+
+    if not student["required_courses"]:
+        reasons.append("Some required courses are incomplete")
+
+    if student["failed_courses"]:
+        reasons.append("There are outstanding failed courses")
+
+    if not student["graduation_project"]:
+        reasons.append("Graduation project has not been passed")
+
+    return reasons
+
+
+# =====================================
+# 3. CHECK GRADUATION
+# =====================================
+
+def check_graduation():
+
+    name = name_entry.get().strip()
+    student_id = id_entry.get().strip()
+    gpa_value = gpa_entry.get().strip()
+    credits_value = credits_entry.get().strip()
+
+    if not name or not student_id or not gpa_value or not credits_value:
+        messagebox.showerror(
+            "Input Error",
+            "Please fill in all required fields."
+        )
+        return
+
+    try:
+        gpa = float(gpa_value)
+        credits = int(credits_value)
+
+        if not 0 <= gpa <= 4:
+            raise ValueError("GPA must be between 0 and 4.")
+
+        if credits < 0:
+            raise ValueError("Credits cannot be negative.")
+
+    except ValueError:
+        messagebox.showerror(
+            "Input Error",
+            "Please enter valid GPA and credit values."
+        )
+        return
+
+    student = {
+        "name": name,
+        "id": student_id,
+        "gpa": gpa,
+        "credits": credits,
+        "required_courses": required_var.get(),
+        "failed_courses": failed_var.get(),
+        "graduation_project": project_var.get()
+    }
+
+    reasons = graduation_expert_system(student)
+
+    result_text.config(state="normal")
+    result_text.delete("1.0", tk.END)
+
+    result_text.insert(
+        tk.END,
+        f"Student Name: {name}\n"
+        f"Student ID: {student_id}\n"
+        f"GPA: {gpa}\n"
+        f"Completed Credits: {credits}\n\n"
+    )
+
+    if not reasons:
+
+        status_label.config(
+            text="ELIGIBLE FOR GRADUATION",
+            fg="green"
+        )
+
+        result_text.insert(
+            tk.END,
+            "Congratulations!\n"
+            "All graduation requirements have been satisfied."
+        )
+
+    else:
+
+        status_label.config(
+            text="NOT ELIGIBLE FOR GRADUATION",
+            fg="red"
+        )
+
+        result_text.insert(
+            tk.END,
+            "Reasons for rejection:\n\n"
+        )
+
+        for reason in reasons:
+            result_text.insert(tk.END, "- " + reason + "\n")
+
+    result_text.config(state="disabled")
+
+
+# =====================================
+# 4. CLEAR FORM
+# =====================================
+
+def clear_fields():
+
+    name_entry.delete(0, tk.END)
+    id_entry.delete(0, tk.END)
+    gpa_entry.delete(0, tk.END)
+    credits_entry.delete(0, tk.END)
+
+    required_var.set(0)
+    failed_var.set(0)
+    project_var.set(0)
+
+    status_label.config(text="")
+
+    result_text.config(state="normal")
+    result_text.delete("1.0", tk.END)
+    result_text.config(state="disabled")
+
+
+# =====================================
+# 5. MAIN WINDOW
+# =====================================
+
+root = tk.Tk()
+
+root.title("Student Graduation Expert System")
+root.geometry("750x800")
+root.configure(bg="#F1F5F9")
+root.resizable(False, False)
+
+
+# Main Title
+
+title = tk.Label(
+    root,
+    text="STUDENT GRADUATION EXPERT SYSTEM",
+    font=("Arial", 18, "bold"),
+    bg="#F1F5F9",
+    fg="#1E3A5F"
+)
+
+title.pack(pady=20)
+
+
+subtitle = tk.Label(
+    root,
+    text="Enter student information to check graduation eligibility",
+    font=("Arial", 10),
+    bg="#F1F5F9",
+    fg="#64748B"
+)
+
+subtitle.pack(pady=5)
+
+
+# Main Frame
+
+main_frame = tk.Frame(
+    root,
+    bg="white",
+    padx=30,
+    pady=20
+)
+
+main_frame.pack(padx=35, fill="both", expand=True)
+
+
+# Student Name
+
+tk.Label(
+    main_frame,
+    text="Student Name:",
+    font=("Arial", 11, "bold"),
+    bg="white"
+).pack(anchor="w", pady=5)
+
+name_entry = ttk.Entry(
+    main_frame,
+    font=("Arial", 11)
+)
+
+name_entry.pack(fill="x", pady=5)
+
+
+# Student ID
+
+tk.Label(
+    main_frame,
+    text="Student ID:",
+    font=("Arial", 11, "bold"),
+    bg="white"
+).pack(anchor="w", pady=5)
+
+id_entry = ttk.Entry(
+    main_frame,
+    font=("Arial", 11)
+)
+
+id_entry.pack(fill="x", pady=5)
+
+
+# GPA
+
+tk.Label(
+    main_frame,
+    text="GPA (0 - 4):",
+    font=("Arial", 11, "bold"),
+    bg="white"
+).pack(anchor="w", pady=5)
+
+gpa_entry = ttk.Entry(
+    main_frame,
+    font=("Arial", 11)
+)
+
+gpa_entry.pack(fill="x", pady=5)
+
+
+# Credits
+
+tk.Label(
+    main_frame,
+    text="Completed Credit Hours:",
+    font=("Arial", 11, "bold"),
+    bg="white"
+).pack(anchor="w", pady=5)
+
+credits_entry = ttk.Entry(
+    main_frame,
+    font=("Arial", 11)
+)
+
+credits_entry.pack(fill="x", pady=5)
+
+
+# Academic Requirements
+
+tk.Label(
+    main_frame,
+    text="ACADEMIC REQUIREMENTS",
+    font=("Arial", 13, "bold"),
+    bg="white",
+    fg="#1E3A5F"
+).pack(anchor="w", pady=15)
+
+
+required_var = tk.IntVar(value=0)
+
+tk.Checkbutton(
+    main_frame,
+    text="All required courses have been completed",
+    variable=required_var,
+    bg="white",
+    font=("Arial", 10)
+).pack(anchor="w")
+
+
+failed_var = tk.IntVar(value=0)
+
+tk.Checkbutton(
+    main_frame,
+    text="Student has outstanding failed courses",
+    variable=failed_var,
+    bg="white",
+    font=("Arial", 10)
+).pack(anchor="w")
+
+
+project_var = tk.IntVar(value=0)
+
+tk.Checkbutton(
+    main_frame,
+    text="Graduation project has been passed",
+    variable=project_var,
+    bg="white",
+    font=("Arial", 10)
+).pack(anchor="w")
+
+
+# Buttons
+
+button_frame = tk.Frame(main_frame, bg="white")
+button_frame.pack(pady=20)
+
+ttk.Button(
+    button_frame,
+    text="Check Eligibility",
+    command=check_graduation
+).pack(side="left", padx=10)
+
+ttk.Button(
+    button_frame,
+    text="Clear",
+    command=clear_fields
+).pack(side="left", padx=10)
+
+
+# Status
+
+status_label = tk.Label(
+    main_frame,
+    text="",
+    font=("Arial", 14, "bold"),
+    bg="white"
+)
+
+status_label.pack(pady=10)
+
+
+# Result Section
+
+tk.Label(
+    main_frame,
+    text="EXPERT SYSTEM RESULT",
+    font=("Arial", 12, "bold"),
+    bg="white",
+    fg="#1E3A5F"
+).pack(anchor="w", pady=5)
+
+
+result_text = tk.Text(
+    main_frame,
+    height=8,
+    font=("Arial", 10),
+    wrap="word",
+    state="disabled"
+)
+
+result_text.pack(fill="both", pady=5)
+
+
+# Run Application
+
+root.mainloop()
